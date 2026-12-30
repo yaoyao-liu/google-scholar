@@ -40,7 +40,13 @@ def setup_proxy():
             return
         print('ScraperAPI setup failed, falling back to free proxies', file=sys.stderr)
         pg = ProxyGenerator()
-    if pg.FreeProxies():
+    try:
+        found = pg.FreeProxies()
+    except Exception as e:
+        # free-proxy scrapes a third-party site and raises when its layout changes.
+        print(f'Free proxy setup failed: {e!r}', file=sys.stderr)
+        found = False
+    if found:
         print('Using free rotating proxies', file=sys.stderr)
         scholarly.use_proxy(pg, pg)
     else:
